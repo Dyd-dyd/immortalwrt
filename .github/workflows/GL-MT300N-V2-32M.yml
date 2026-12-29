@@ -6,7 +6,12 @@ on:
       branch:
         description: 'ImmortalWrt Branch'
         required: true
-        default: 'openwrt-23.05'
+        default: 'openwrt-25.12'
+        type: choice
+        options:
+          - openwrt-25.12
+          - openwrt-24.10
+          - openwrt-23.05
 
 permissions:
   contents: read
@@ -20,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: immortalwrt/immortalwrt
-          ref: ${{ github.event.inputs.branch || 'openwrt-23.05' }}
+          ref: ${{ github.event.inputs.branch || 'openwrt-25.12' }}
 
       - name: Free up disk space
         run: |
@@ -51,7 +56,7 @@ jobs:
           # 2. 修改默认后台 IP 为 192.168.22.1
           sed -i 's/192.168.1.1/192.168.22.1/g' "$GEN_FILE"
           
-          # 3. 校验以上修改是否全部生效
+          # 3. 校验以上修改是否全部生效（未生效会直接报错中止，防止编出 16M 固件）
           grep -n "1fb0000" "$DTS_FILE"
           grep -n "32448k" "$MK_FILE"
           grep -n "192.168.22.1" "$GEN_FILE"
@@ -85,5 +90,5 @@ jobs:
       - name: Upload Firmware Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ImmortalWrt-MT300N-V2-32M-${{ github.event.inputs.branch || 'openwrt-23.05' }}
+          name: ImmortalWrt-MT300N-V2-32M-${{ github.event.inputs.branch || 'openwrt-25.12' }}
           path: bin/targets/ramips/mt76x8/*sysupgrade.bin
