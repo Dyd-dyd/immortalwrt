@@ -71,7 +71,6 @@ jobs:
           # 网页管理后台与简体中文
           CONFIG_LUCI_LANG_zh_Hans=y
           CONFIG_PACKAGE_luci=y
-          CONFIG_PACKAGE_luci-ssl=y
           EOF
           make defconfig
 
