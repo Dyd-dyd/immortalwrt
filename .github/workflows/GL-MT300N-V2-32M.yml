@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout ImmortalWrt source code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
         with:
           repository: immortalwrt/immortalwrt
           ref: ${{ github.event.inputs.branch || 'openwrt-25.12' }}
@@ -111,7 +111,7 @@ jobs:
         run: make -j$(nproc) || make -j1 V=s
 
       - name: Upload Firmware Artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: ImmortalWrt-MT300N-V2-32M-PassWall-${{ github.event.inputs.branch || 'openwrt-25.12' }}
           path: bin/targets/ramips/mt76x8/*sysupgrade.bin
