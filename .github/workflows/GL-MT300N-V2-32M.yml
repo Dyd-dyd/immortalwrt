@@ -43,33 +43,29 @@ jobs:
             python3-setuptools qemu-utils rsync scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl \
             unzip vim wget xmlto xxd zlib1g-dev
 
-      - name: Add PassWall Feed
-        run: |
-          echo "src-git passwall_packages https://github.com" >> feeds.conf.default
-          echo "src-git passwall https://github.com" >> feeds.conf.default
-
       - name: Unlock 32M Flash & Set Default IP
         run: |
           DTS_FILE="target/linux/ramips/dts/mt7628an_glinet_gl-mt300n-v2.dts"
           MK_FILE="target/linux/ramips/image/mt76x8.mk"
           GEN_FILE="package/base-files/files/bin/config_generate"
           
-          # 1. 修改 32M 分区大小
           sed -i 's/0xfb0000/0x1fb0000/g' "$DTS_FILE"
           sed -i 's/16064k/32448k/g' "$MK_FILE"
-          
-          # 2. 修改默认后台 IP 为 192.168.22.1
           sed -i 's/192.168.1.1/192.168.22.1/g' "$GEN_FILE"
           
-          # 3. 校验修改是否生效
           grep -n "1fb0000" "$DTS_FILE"
           grep -n "32448k" "$MK_FILE"
           grep -n "192.168.22.1" "$GEN_FILE"
 
-      - name: Update & Install Feeds
+      - name: Update & Install Official Feeds
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+
+      - name: Clone PassWall Packages
+        run: |
+          git clone --depth=1 https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/passwall-packages
+          git clone --depth=1 https://github.com/Openwrt-Passwall/openwrt-passwall.git package/passwall
 
       - name: Generate Configuration
         run: |
@@ -82,7 +78,7 @@ jobs:
           CONFIG_LUCI_LANG_zh_Hans=y
           CONFIG_PACKAGE_luci=y
           
-          # ZRAM 虚拟内存 (防止 128MB 内存跑代理溢出死机)
+          # ZRAM 虚拟内存 (保护 128MB RAM)
           CONFIG_PACKAGE_zram-swap=y
           
           # PassWall 与 VLESS (Xray) 精简组件
@@ -93,7 +89,7 @@ jobs:
           CONFIG_PACKAGE_dns2socks=y
           CONFIG_PACKAGE_tcping=y
           
-          # 剔除多余大体积内核，极致省空间
+          # 剔除多余大体积内核与规则库，极致省空间
           # CONFIG_PACKAGE_sing-box is not set
           # CONFIG_PACKAGE_hysteria is not set
           # CONFIG_PACKAGE_naiveproxy is not set
